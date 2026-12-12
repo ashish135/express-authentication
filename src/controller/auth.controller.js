@@ -75,7 +75,7 @@ export const register = async (req, res) => {
   })
 
   if (isAlreadyExsist) {
-    res.status(409).json({
+    return res.status(409).json({
       message: "Username or email already exists!!"
     })
   }
@@ -135,8 +135,14 @@ export const register = async (req, res) => {
 };
 
 export const verifyEmail = async (req, res) => {
-  const { email, otp } = req.body;
-  console.log(email, otp)
+  // Accept the payload from the JSON body (POST) or the query string (GET),
+  // because browsers cannot send a body with a GET request.
+  const { email, otp } = { ...req.query, ...(req.body || {}) };
+
+  if (!email || !otp) {
+    return res.status(400).json({ message: "Email and OTP are required!" })
+  }
+
   const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
   const otpFound = await otpModal.findOne({
     email,
@@ -176,8 +182,21 @@ export const me = async (req, res) => {
     })
   }
 
-  const verify = jwt.verify(token, env.JWT_SECRET);
+  let verify;
+  try {
+    verify = jwt.verify(token, env.JWT_SECRET);
+  } catch (err) {
+    return res.status(401).json({
+      message: "Invalid or expired token!"
+    })
+  }
+
   const user = await userModel.findById(verify.id)
+  if (!user) {
+    return res.status(404).json({
+      message: "User not found!"
+    })
+  }
   res.status(200).json({
     message: "user fetched successfully!",
     user: {
@@ -211,11 +230,12 @@ export const refreshToken = async (req, res) => {
   }
 
   const accessToken = jwt.sign({
-    id: (await decoded)._id
+    id: decoded.id,
+    sessionId: session._id
   }, env.JWT_SECRET, { expiresIn: '15m' });
 
   const newRefreshToken = jwt.sign({
-    id: (await decoded)._id
+    id: decoded.id
   }, env.JWT_SECRET, { expiresIn: '7d' });
 
   const newRefreshTokenHash = crypto.createHash("sha256").update(newRefreshToken).digest("hex");
