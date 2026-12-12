@@ -5,7 +5,6 @@ const authRouter = Router();
 
 authRouter.get('/me', AuthController.me)
 authRouter.post('/register', AuthController.register)
-authRouter.get('/verify-email', AuthController.verifyEmail)
 authRouter.post('/verify-email', AuthController.verifyEmail)
 authRouter.post('/login', AuthController.login)
 authRouter.get('/refresh-token', AuthController.refreshToken)
