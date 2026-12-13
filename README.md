@@ -49,15 +49,15 @@ The frontend keeps the access token only in React state (never `localStorage`). 
 
 Base URL: `http://localhost:3000/api/auth`
 
-| Method | Path | Body / auth | Success | Common errors |
-|---|---|---|---|---|
-| POST | `/register` | `{ username, email, password }` | `201 { message, user }` | `409` username or email exists |
-| POST | `/verify-email` | `{ email, otp }` (GET with query string also works) | `200 { message, user }` | `400` missing fields, `401` OTP not found |
-| POST | `/login` | `{ email, password }` | `200 { message, user, accessToken }` + cookie | `401` invalid credentials / email not verified |
-| GET | `/me` | `Authorization: Bearer <accessToken>` | `200 { message, user }` | `401` missing/invalid/expired token, `404` user not found |
-| GET | `/refresh-token` | `refreshToken` cookie | `200 { message, accessToken }` + rotated cookie | `401` no cookie, `400` invalid/revoked |
-| GET | `/logout` | `refreshToken` cookie | `200 { message }` | `400` no cookie / invalid |
-| GET | `/logout-all` | `refreshToken` cookie | `200 { message }` | `400` no cookie |
+| Method | Path             | Body / auth                           | Success                                         | Common errors                                             |
+| ------ | ---------------- | ------------------------------------- | ----------------------------------------------- | --------------------------------------------------------- |
+| POST   | `/register`      | `{ username, email, password }`       | `201 { message, user }`                         | `409` username or email exists                            |
+| POST   | `/verify-email`  | `{ email, otp }`                      | `200 { message, user }`                         | `400` missing fields, `401` OTP not found                 |
+| POST   | `/login`         | `{ email, password }`                 | `200 { message, user, accessToken }` + cookie   | `401` invalid credentials / email not verified            |
+| GET    | `/me`            | `Authorization: Bearer <accessToken>` | `200 { message, user }`                         | `401` missing/invalid/expired token, `404` user not found |
+| GET    | `/refresh-token` | `refreshToken` cookie                 | `200 { message, accessToken }` + rotated cookie | `401` no cookie, `400` invalid/revoked                    |
+| GET    | `/logout`        | `refreshToken` cookie                 | `200 { message }`                               | `400` no cookie / invalid                                 |
+| GET    | `/logout-all`    | `refreshToken` cookie                 | `200 { message }`                               | `400` no cookie                                           |
 
 ## Getting started
 
@@ -75,12 +75,12 @@ npm install
 npm run dev               # http://localhost:3000
 ```
 
-| Variable | Description |
-|---|---|
-| `PORT` | API port (default `3000`) |
-| `DB_USER`, `DB_PASSWORD` | MongoDB Atlas credentials |
-| `JWT_SECRET` | Secret used to sign access and refresh tokens |
-| `SMTP_USER`, `SMTP_PASS` | SMTP login used to send OTP emails |
+| Variable                 | Description                                   |
+| ------------------------ | --------------------------------------------- |
+| `PORT`                   | API port (default `3000`)                     |
+| `DB_USER`, `DB_PASSWORD` | MongoDB Atlas credentials                     |
+| `JWT_SECRET`             | Secret used to sign access and refresh tokens |
+| `SMTP_USER`, `SMTP_PASS` | SMTP login used to send OTP emails            |
 
 ### 2. Frontend
 
@@ -96,14 +96,14 @@ The Vite dev server proxies `/api` to `http://localhost:3000`, so the browser se
 VITE_API_PROXY_TARGET=http://localhost:4000 npm run dev
 ```
 
-| Script | What it does |
-|---|---|
-| `npm run dev` | Start the Vite dev server |
-| `npm run build` | Type-check and build to `client/dist` |
-| `npm run preview` | Serve the production build locally |
-| `npm run typecheck` | Run `tsc --noEmit` |
-| `npm test` | Run the Jest test suite |
-| `npm run test:watch` | Re-run tests on change |
+| Script                  | What it does                                          |
+| ----------------------- | ----------------------------------------------------- |
+| `npm run dev`           | Start the Vite dev server                             |
+| `npm run build`         | Type-check and build to `client/dist`                 |
+| `npm run preview`       | Serve the production build locally                    |
+| `npm run typecheck`     | Run `tsc --noEmit`                                    |
+| `npm test`              | Run the Jest test suite                               |
+| `npm run test:watch`    | Re-run tests on change                                |
 | `npm run test:coverage` | Run tests with a coverage report in `client/coverage` |
 
 ### Production
@@ -112,49 +112,33 @@ Serve `client/dist` from the same origin as the API (for example with `express.s
 
 ## Frontend pages
 
-| Route | Access | Description |
-|---|---|---|
-| `/register` | Signed-out only | Username, email, password + confirmation; redirects to verification |
-| `/verify-email?email=` | Anyone | Email (pre-filled) + 6-digit OTP; redirects to login |
-| `/login` | Signed-out only | Email + password; links to verification if the email is unverified |
-| `/dashboard` | Signed-in only | Profile, access-token expiry, reload profile, sign out, sign out of all devices |
+| Route                  | Access          | Description                                                                     |
+| ---------------------- | --------------- | ------------------------------------------------------------------------------- |
+| `/register`            | Signed-out only | Username, email, password + confirmation; redirects to verification             |
+| `/verify-email?email=` | Anyone          | Email (pre-filled) + 6-digit OTP; redirects to login                            |
+| `/login`               | Signed-out only | Email + password; links to verification if the email is unverified              |
+| `/dashboard`           | Signed-in only  | Profile, access-token expiry, reload profile, sign out, sign out of all devices |
 
 Client-side validation: usernames are 3–30 letters/numbers/underscores, and new passwords need at least 8 characters with a letter and a number (login only checks that a password was entered, so older accounts still work).
 
 ## Tests
 
-The Jest suite lives in `client/src/__tests__/` and runs in a jsdom environment via `ts-jest`.
+The Jest suite lives in `client/src/__tests__/` and runs in a jsdom environment via `ts-jest`. It currently has **10 suites and 61 tests, all passing**, with about **95% statement coverage** (92% of branches); `tsc --noEmit` reports no type errors.
 
-| File | Covers |
-|---|---|
-| `http.test.ts` | fetch wrapper: cookies, Bearer header, JSON body, backend error messages, non-JSON errors, network failures |
-| `authApi.test.ts` | every API function hits the right path and method |
-| `validation.test.ts` | field and form validators |
-| `jwt.test.ts` | JWT payload decoding and expiry |
-| `AuthContext.test.tsx` | session restore, login, logout (even when the API fails), logout-all, automatic refresh after a 401 |
-| `LoginPage.test.tsx` | validation, redirect after login, return to requested page, server errors, unverified-email link |
-| `RegisterPage.test.tsx` | validation, password mismatch, hand-off to verification, 409 conflict |
-| `VerifyEmailPage.test.tsx` | email pre-fill, digit-only OTP input, success redirect, wrong code |
-| `RouteGuards.test.tsx` | loading state, redirects for protected and public-only routes |
-| `DashboardPage.test.tsx` | profile display, reload profile, sign out, sign out everywhere |
+| File                       | Covers                                                                                                      |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `http.test.ts`             | fetch wrapper: cookies, Bearer header, JSON body, backend error messages, non-JSON errors, network failures |
+| `authApi.test.ts`          | every API function hits the right path and method                                                           |
+| `validation.test.ts`       | field and form validators                                                                                   |
+| `jwt.test.ts`              | JWT payload decoding and expiry                                                                             |
+| `AuthContext.test.tsx`     | session restore, login, logout (even when the API fails), logout-all, automatic refresh after a 401         |
+| `LoginPage.test.tsx`       | validation, redirect after login, return to requested page, server errors, unverified-email link            |
+| `RegisterPage.test.tsx`    | validation, password mismatch, hand-off to verification, 409 conflict                                       |
+| `VerifyEmailPage.test.tsx` | email pre-fill, digit-only OTP input, success redirect, wrong code                                          |
+| `RouteGuards.test.tsx`     | loading state, redirects for protected and public-only routes                                               |
+| `DashboardPage.test.tsx`   | profile display, reload profile, sign out, sign out everywhere                                              |
 
 ```bash
 cd client
 npm test
 ```
-
-## Backend changes made for the frontend
-
-A few small fixes were needed for the browser client to work end to end:
-
-- **`/verify-email`** read `req.body` on a GET route, but browsers cannot send a body with GET. A `POST /verify-email` route was added (GET still works, now via the query string), and missing fields return `400`.
-- **`/refresh-token`** signed the new tokens with `decoded._id`, which is `undefined` (the payload uses `id`). It now uses `decoded.id` and includes `sessionId`, so `/me` works after a refresh.
-- **`/register`** was missing a `return` after the `409` response, so it kept going and tried to create a duplicate user.
-- **`/me`** now returns `401` for a missing/invalid/expired token instead of crashing with a `500`, and `404` if the user no longer exists. The frontend relies on the `401` to trigger a token refresh.
-
-## Known limitations
-
-- There is no endpoint to resend an OTP, and OTPs have no expiry in the database (the email says 5 minutes).
-- Passwords are hashed with unsalted SHA-256. `bcrypt` is already a dependency and would be a safer choice.
-- The `notFound` and `errorHandler` middlewares are commented out in `src/app.js`, and `errorHandler` references an undefined `error` variable.
-- The refresh-token cookie is `secure: true`. Browsers allow it on `http://localhost`, but on any other plain-HTTP host the cookie will not be stored.

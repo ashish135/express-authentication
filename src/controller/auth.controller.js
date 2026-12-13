@@ -99,30 +99,6 @@ export const register = async (req, res) => {
   })
 
   await sendEmail(email, "Email Verification", `Your OTP is ${otp}. It is valid for 5 minutes.`, otpHTML)
-  // const refreshToken = jwt.sign({
-  //   id: (await user)._id
-  // }, env.JWT_SECRET, { expiresIn: '7d' });
-
-  // const refreshTokenHash = crypto.createHash("sha256").update(refreshToken).digest("hex");
-
-  // const session = await sessionModel.create({
-  //   user: user._id,
-  //   refreshTokenHash,
-  //   ip: req.ip,
-  //   userAgent: req.headers['user-agent']
-  // })
-
-  // const accessToken = jwt.sign({
-  //   id: (await user)._id,
-  //   sessionId: session._id,
-  // }, env.JWT_SECRET, { expiresIn: '15m' });
-
-  // res.cookie("refreshToken", refreshToken, {
-  //   maxAge: 7 * 24 * 60 * 60 * 1000,
-  //   httpOnly: true,
-  //   secure: true,
-  //   sameSite: "strict"
-  // })
 
   res.status(201).json({
     message: "User created!",
